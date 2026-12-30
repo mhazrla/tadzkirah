@@ -1148,9 +1148,9 @@ test("Seluruh 4 preset tema baca memenuhi kontras WCAG AA (>= 4.5:1) pada bg dan
   }
 });
 
-test("buildFawaid memvalidasi seluruh 118 pasal Bab 1 sampai Bab 10 dan mendaftarkan multi-kitab secara offline", () => {
+test("buildFawaid memvalidasi seluruh 170 pasal Bab 1 sampai Bab 14 dan mendaftarkan multi-kitab secara offline", () => {
   const stats = buildFawaid(root);
-  assert.deepEqual(stats, { chapters: 10, totalPlannedChapters: 14, entries: 118 });
+  assert.deepEqual(stats, { chapters: 14, totalPlannedChapters: 14, entries: 170 });
 
   const sandbox = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(root, "data", "content.js"), "utf8"), sandbox);
@@ -1160,7 +1160,7 @@ test("buildFawaid memvalidasi seluruh 118 pasal Bab 1 sampai Bab 10 dan mendafta
   vm.runInNewContext(fs.readFileSync(path.join(root, "data", "library.js"), "utf8"), sandbox);
 
   const fawaid = sandbox.window.FAWAID_DATA;
-  assert.equal(fawaid.chapters.length, 10);
+  assert.equal(fawaid.chapters.length, 14);
   assert.equal(fawaid.chapters[0].id, "01");
   assert.equal(fawaid.chapters[0].title, "Bab 1: Aqidah dan Tauhid");
   assert.equal(fawaid.chapters[1].id, "02");
@@ -1181,6 +1181,14 @@ test("buildFawaid memvalidasi seluruh 118 pasal Bab 1 sampai Bab 10 dan mendafta
   assert.equal(fawaid.chapters[8].title, "Bab 9: Untuk Semua Orang yang Berjalan Menuju Allah");
   assert.equal(fawaid.chapters[9].id, "10");
   assert.equal(fawaid.chapters[9].title, "Bab 10: Dibalik Jiwa yang Sangat Dalam");
+  assert.equal(fawaid.chapters[10].id, "11");
+  assert.equal(fawaid.chapters[10].title, "Bab 11: Riwayat Hidup Orang-Orang Shalih");
+  assert.equal(fawaid.chapters[11].id, "12");
+  assert.equal(fawaid.chapters[11].title, "Bab 12: Mutiara Hati");
+  assert.equal(fawaid.chapters[12].id, "13");
+  assert.equal(fawaid.chapters[12].title, "Bab 13: Hal-Hal yang Saling Berlawanan");
+  assert.equal(fawaid.chapters[13].id, "14");
+  assert.equal(fawaid.chapters[13].title, "Bab 14: Bunga Rampai Hikmah");
   const pasals = fawaid.chapters[0].entries;
   const pasals2 = fawaid.chapters[1].entries;
   const pasals3 = fawaid.chapters[2].entries;
@@ -1191,6 +1199,10 @@ test("buildFawaid memvalidasi seluruh 118 pasal Bab 1 sampai Bab 10 dan mendafta
   const pasals8 = fawaid.chapters[7].entries;
   const pasals9 = fawaid.chapters[8].entries;
   const pasals10 = fawaid.chapters[9].entries;
+  const pasals11 = fawaid.chapters[10].entries;
+  const pasals12 = fawaid.chapters[11].entries;
+  const pasals13 = fawaid.chapters[12].entries;
+  const pasals14 = fawaid.chapters[13].entries;
   assert.equal(pasals.length, 29);
   assert.equal(pasals2.length, 31);
   assert.equal(pasals3.length, 6);
@@ -1201,6 +1213,10 @@ test("buildFawaid memvalidasi seluruh 118 pasal Bab 1 sampai Bab 10 dan mendafta
   assert.equal(pasals8.length, 7);
   assert.equal(pasals9.length, 6);
   assert.equal(pasals10.length, 15);
+  assert.equal(pasals11.length, 4);
+  assert.equal(pasals12.length, 21);
+  assert.equal(pasals13.length, 14);
+  assert.equal(pasals14.length, 13);
 
   pasals.forEach((pasal, index) => {
     assert.equal(pasal.kind, "pasal");
@@ -1402,11 +1418,39 @@ test("buildFawaid memvalidasi seluruh 118 pasal Bab 1 sampai Bab 10 dan mendafta
   assert.doesNotMatch(pasals10[11].translation, /Kembalilah kepada Allah\. Temukan kembali Dia dalam hidup Anda/u);
   assert.match(pasals10[13].arabic, /فكل الثمر مر\./u);
 
+  // Verifikasi Bab 11-14 (lengkap 14 bab, 170 pasal)
+  [
+    { bab: 11, list: pasals11 },
+    { bab: 12, list: pasals12 },
+    { bab: 13, list: pasals13 },
+    { bab: 14, list: pasals14 }
+  ].forEach(({ bab, list }) => {
+    list.forEach((pasal, index) => {
+      assert.equal(pasal.kind, "pasal");
+      assert.equal(pasal.number, index + 1);
+      assert.ok(pasal.title.length >= 4, `Bab ${bab} Pasal ${pasal.number} title kosong`);
+      assert.ok(pasal.titleArabic.length >= 4, `Bab ${bab} Pasal ${pasal.number} titleArabic kosong`);
+      assert.doesNotMatch(pasal.arabic, /[A-Za-z0-9]/u, `Bab ${bab} Pasal ${pasal.number} arabic mengandung Latin/angka`);
+      assert.ok(pasal.arabic.length >= 100, `Bab ${bab} Pasal ${pasal.number} arabic terlalu pendek`);
+      assert.ok(pasal.translation.length >= 300, `Bab ${bab} Pasal ${pasal.number} translation terlalu pendek`);
+      const openBraces = (pasal.arabic.match(/﴿/gu) || []).length;
+      const closeBraces = (pasal.arabic.match(/﴾/gu) || []).length;
+      assert.equal(openBraces, closeBraces, `Bab ${bab} Pasal ${pasal.number} kurung ayat tidak seimbang`);
+      assert.ok(pasal.sourceCitation.includes(`Bab ${bab}`) && pasal.sourceCitation.includes(`Pasal ${pasal.number}`), `Bab ${bab} Pasal ${pasal.number} sitasi tidak valid`);
+    });
+  });
+  assert.match(pasals13[6].arabic, /عواقب المأثم والمغرم/u);
+  assert.match(pasals14[7].arabic, /إذا جرى على العبد مقدور/u);
+  assert.match(pasals14[8].arabic, /قلة التوفيق وفساد الرأي/u);
+  assert.match(pasals14[12].arabic, /فما أسرع اللحاق بهم!$/u);
+  assert.match(pasals14[12].translation, /maka selesailah sudah penyusunan kitab ini\.$/u);
+
   const library = sandbox.window.KITAB_LIBRARY;
   assert.equal(library.defaultKitabId, "al-lulu");
   assert.equal(library.kitabs.map((item) => item.id).join(","), "al-lulu,fawaid,tauhid");
   assert.equal(library.kitabs[0].data.stats.hadith, 1906);
-  assert.equal(library.kitabs[1].data.stats.entries, 118);
+  assert.equal(library.kitabs[1].data.stats.entries, 170);
+  assert.equal(library.kitabs[1].statusText, "Lengkap · 14 bab · 170 pasal");
   assert.equal(library.kitabs[2].data.stats.chapters, 67);
   assert.equal(library.kitabs[2].data.stats.totalPlannedChapters, 67);
   assert.equal(library.kitabs[2].statusText, "Lengkap · 67 bab");

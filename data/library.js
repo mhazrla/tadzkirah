@@ -26,6 +26,7 @@
   }
   if (window.FAWAID_DATA) {
     var fStats = window.FAWAID_DATA.stats || { chapters: 1, totalPlannedChapters: 14, entries: 29 };
+    var fComplete = fStats.chapters >= fStats.totalPlannedChapters;
     kitabs.push({
       id: "fawaid",
       title: "Fawaidul Fawaid",
@@ -41,7 +42,9 @@
       chapterNoun: "Bab",
       entryNoun: "Pasal",
       entryPlural: "pasal",
-      statusText: "Bertahap · " + fStats.chapters + " dari " + fStats.totalPlannedChapters + " bab · " + fStats.entries + " pasal",
+      statusText: fComplete
+        ? "Lengkap · " + fStats.chapters + " bab · " + fStats.entries + " pasal"
+        : "Bertahap · " + fStats.chapters + " dari " + fStats.totalPlannedChapters + " bab · " + fStats.entries + " pasal",
       sources: {
         arabicUrl: "https://archive.org/details/alfawaed_201511",
         arabicLabel: "Teks Arab (Archive.org)",

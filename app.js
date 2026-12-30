@@ -104,7 +104,10 @@
   function formatKitabStatus(kitab) {
     const stats = kitab?.data?.stats || {};
     if (kitab?.id === "fawaid") {
-      return `Bertahap · Bab ${stats.chapters} dari ${stats.totalPlannedChapters}`;
+      const planned = stats.totalPlannedChapters || 14;
+      return stats.chapters >= planned
+        ? "Koleksi Lengkap"
+        : `Bertahap · Bab ${stats.chapters} dari ${planned}`;
     }
     if (kitab?.id === "tauhid") {
       const planned = stats.totalPlannedChapters || 67;
@@ -454,12 +457,13 @@
       entriesStrong.id = "hadithCount";
       if (kitab.id === "fawaid") {
         const stats = kitabData.stats || { chapters: 1, totalPlannedChapters: 14, entries: 29 };
+        const isComplete = stats.chapters >= stats.totalPlannedChapters;
         chaptersStrong.textContent = stats.chapters.toLocaleString("id-ID");
         entriesStrong.textContent = stats.entries.toLocaleString("id-ID");
         elements.catalogSubtitle.replaceChildren(
           document.createTextNode(`${kitab.author} · `),
           chaptersStrong,
-          document.createTextNode(` dari ${stats.totalPlannedChapters} bab · `),
+          document.createTextNode(isComplete ? " bab lengkap · " : ` dari ${stats.totalPlannedChapters} bab · `),
           entriesStrong,
           document.createTextNode(" pasal"),
         );
@@ -502,8 +506,13 @@
     if (elements.kitabNotice) {
       if (kitab.id === "fawaid") {
         const stats = kitabData.stats || { chapters: 1, totalPlannedChapters: 14, entries: 29 };
-        elements.kitabNotice.hidden = false;
-        elements.kitabNotice.textContent = `Tersedia Bab 1 sampai ${stats.chapters} (${stats.entries.toLocaleString("id-ID")} pasal lengkap teks Arab dan terjemahan). Bab ${stats.chapters + 1} sampai ${stats.totalPlannedChapters} akan ditambahkan secara bertahap.`;
+        if (stats.chapters >= stats.totalPlannedChapters) {
+          elements.kitabNotice.hidden = true;
+          elements.kitabNotice.textContent = "";
+        } else {
+          elements.kitabNotice.hidden = false;
+          elements.kitabNotice.textContent = `Tersedia Bab 1 sampai ${stats.chapters} (${stats.entries.toLocaleString("id-ID")} pasal lengkap teks Arab dan terjemahan). Bab ${stats.chapters + 1} sampai ${stats.totalPlannedChapters} akan ditambahkan secara bertahap.`;
+        }
       } else if (kitab.id === "tauhid") {
         const stats = kitabData.stats || { chapters: 67, totalPlannedChapters: 67 };
         if (stats.chapters >= stats.totalPlannedChapters) {
